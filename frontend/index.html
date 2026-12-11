@@ -3,6 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        function isExtensionError(filename, stack) {
+          var src = String(filename || '') + ' ' + String(stack || '');
+          return (
+            src.indexOf('chrome-extension://') !== -1 ||
+            src.indexOf('moz-extension://') !== -1 ||
+            src.indexOf('safari-extension://') !== -1
+          );
+        }
+        window.addEventListener(
+          'error',
+          function (event) {
+            if (isExtensionError(event.filename, event.error && event.error.stack)) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+        window.addEventListener(
+          'unhandledrejection',
+          function (event) {
+            var reason = event.reason;
+            if (isExtensionError('', reason && reason.stack)) {
+              event.preventDefault();
+              event.stopImmediatePropagation();
+            }
+          },
+          true
+        );
+      })();
+    </script>
     <title>Apurva Cake Shop — Housing Board Colony, Pithampur</title>
     <meta
       name="description"
